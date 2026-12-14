@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>OASIS ✦ A Place for All That Could Be</title>
+<meta name="description" content="OASIS — a dreamlike anime gacha sanctuary. Collect characters, skins, pets and more, play minigames, and explore a living paradise with friends."/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12.5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Jost:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+:root{
+  --bg: #07080a;
+  --bg-soft: #0c0e12;
+  --surface: rgba(255,255,255,0.045);
+  --surface-strong: rgba(255,255,255,0.09);
+  --line: rgba(255,255,255,0.12);
+  --line-soft: rgba(255,255,255,0.06);
+  --ink: #f3f4f6;
+  --ink-dim: #a7acb5;
+  --ink-faint: #6b707a;
+  --glow: rgba(214,222,255,0.45);
+
+  --r-common: #9aa1ab;
+  --r-uncommon: #49c08a;
+  --r-rare: #5b96dd;
+  --r-epic: #a375e0;
+  --r-legendary: #e2b958;
+  --r-myth-1:#ffb6c9; --r-myth-2:#ffe3a3; --r-myth-3:#c7f2d6; --r-myth-4:#a9d8f2; --r-myth-5:#d2b8f2;
+
+  --font-display: 'Marcellus', serif;
+  --font-body: 'Jost', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+
+  --radius: 20px;
+  --radius-sm: 14px;
+  --ease: cubic-bezier(.22,.8,.3,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--font-body);background:var(--bg);color:var(--ink);min-height:100vh;overflow-x:hidden;line-height:1.55;}
+::selection{background:rgba(255,255,255,0.18);}
+a{color:inherit;}
+button{font-family:inherit;border:none;background:none;color:inherit;cursor:pointer;}
+:focus-visible{outline:2px solid rgba(255,255,255,0.55);outline-offset:2px;}
+h1,h2,h3{font-weight:400;}
+
+/* ---------- ambient particles ---------- */
+#particles{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;}
+.mote{position:absolute;bottom:-5%;border-radius:50%;background:radial-gradient(circle, rgba(255,255,255,0.95), rgba(255,255,255,0) 70%);opacity:0;animation:drift linear infinite;}
+@keyframes drift{
+  0%{transform:translate(0,0) scale(.6);opacity:0;}
+  10%{opacity:var(--mote-op,.45);}
+  50%{transform:translate(var(--drift-x,20px), -55vh) scale(1);}
+  90%{opacity:var(--mote-op,.45);}
+  100%{transform:translate(calc(var(--drift-x,20px) * 2), -112vh) scale(.5);opacity:0;}
+}
+@media (prefers-reduced-motion: reduce){ .mote{display:none;} .page{animation:none !important;} }
+
+/* ---------- glass ---------- */
+.glass{background:var(--surface);border:1px solid var(--line);backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);}
+
+/* ---------- nav ---------- */
+#mainNav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:18px;padding:14px 28px;border-left:none;border-right:none;border-top:none;}
+.nav-brand{font-family:var(--font-display);font-size:1.3em;letter-spacing:0.08em;white-space:nowrap;}
+.nav-links{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none;}
+.nav-links::-webkit-scrollbar{display:none;}
+.nav-link{padding:8px 16px;border-radius:999px;border:1px solid transparent;color:var(--ink-dim);font-size:0.92em;cursor:pointer;transition:all .25s var(--ease);white-space:nowrap;}
+.nav-link:hover{color:var(--ink);background:var(--surface);}
+.nav-link.active{color:var(--ink);background:var(--surface-strong);border-color:var(--line);}
+.nav-coins{display:flex;align-items:center;gap:7px;font-family:var(--font-mono);font-size:0.85em;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);white-space:nowrap;}
+.nav-profile{display:flex;align-items:center;gap:10px;cursor:pointer;padding:4px 10px 4px 4px;border-radius:999px;border:1px solid transparent;white-space:nowrap;}
+.nav-profile:hover{border-color:var(--line);}
+.nav-avatar{width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid var(--line);background:var(--bg-soft);}
+.btn-discord{display:inline-flex;align-items:center;gap:8px;background:var(--surface-strong);border:1px solid var(--line);padding:9px 18px;border-radius:999px;font-size:0.88em;cursor:pointer;transition:all .25s var(--ease);white-space:nowrap;}
+.btn-discord:hover{border-color:rgba(255,255,255,0.32);transform:translateY(-1px);}
+.btn-discord svg{width:16px;height:16px;flex:none;}
+@media(max-width:780px){
+  #mainNav{top:auto;bottom:0;padding:8px 6px;border-bottom:none;border-top:1px solid var(--line);gap:8px;}
+  .nav-brand{display:none;}
+  .nav-links{justify-content:flex-start;gap:2px;}
+  .nav-link{padding:8px 11px;font-size:0.76em;}
+  .nav-coins{display:none;}
+  .btn-discord span{display:none;}
+  .btn-discord{padding:10px;}
+}
+
+/* ---------- pages ---------- */
+main{position:relative;z-index:2;min-height:100vh;}
+.page{display:none;padding:100px 28px 80px;max-width:1180px;margin:0 auto;animation:fadeUp .5s var(--ease);}
+.page.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+@media(max-width:780px){.page{padding:84px 16px 110px;}}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:88vh;margin:-100px -28px 48px;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;border-radius:0 0 32px 32px;}
+.hero-bg{position:absolute;inset:0;background:url('https://media1.tenor.com/m/THZf1032YxcAAAAC/tree.gif') center/cover no-repeat;filter:grayscale(58%) brightness(0.55);transform:scale(1.04);}
+.hero-overlay{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%, rgba(7,8,10,0.2), rgba(7,8,10,0.78) 62%), linear-gradient(180deg, rgba(7,8,10,0.2) 0%, rgba(7,8,10,0.55) 55%, var(--bg) 100%);}
+.hero-content{position:relative;z-index:2;padding:0 20px;max-width:640px;}
+.hero-eyebrow{font-family:var(--font-mono);font-size:0.72em;color:var(--ink-dim);letter-spacing:0.15em;margin-bottom:18px;opacity:0.85;}
+.hero-title{font-family:var(--font-display);font-size:clamp(2.6em,8vw,4.6em);letter-spacing:0.05em;color:var(--ink);text-shadow:0 0 44px var(--glow);}
+.hero-tagline{font-size:1.15em;color:var(--ink-dim);margin:18px 0 36px;font-style:italic;}
+.hero-cta{display:flex;flex-direction:column;align-items:center;gap:14px;}
+.hero-guest{font-size:0.85em;color:var(--ink-faint);cursor:pointer;text-decoration:underline;text-underline-offset:3px;background:none;}
+@media(max-width:780px){.hero{min-height:78vh;margin:-84px -16px 36px;}}
+
+/* ---------- panels / shared ---------- */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:30px;}
+.section-title{font-family:var(--font-display);font-size:1.6em;margin-bottom:8px;}
+.section-sub{color:var(--ink-dim);font-size:0.95em;}
+.coming-soon{text-align:center;padding:60px 20px;}
+.coming-soon .stage-tag{display:inline-block;font-family:var(--font-mono);font-size:0.72em;color:var(--ink-faint);border:1px solid var(--line-soft);border-radius:999px;padding:5px 14px;margin-bottom:18px;}
+.coming-soon h2{font-family:var(--font-display);font-size:1.8em;margin-bottom:10px;}
+.coming-soon p{color:var(--ink-dim);max-width:480px;margin:0 auto;}
+
+.chip-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:28px;}
+.rarity-chip{font-family:var(--font-mono);font-size:0.78em;padding:7px 14px;border-radius:999px;border:1px solid var(--line);}
+.rarity-chip.common{color:var(--r-common);border-color:rgba(154,161,171,.4);}
+.rarity-chip.uncommon{color:var(--r-uncommon);border-color:rgba(73,192,138,.4);}
+.rarity-chip.rare{color:var(--r-rare);border-color:rgba(91,150,221,.4);}
+.rarity-chip.epic{color:var(--r-epic);border-color:rgba(163,117,224,.4);}
+.rarity-chip.legendary{color:var(--r-legendary);border-color:rgba(226,185,88,.4);}
+.rarity-chip.mythical{background:linear-gradient(90deg,var(--r-myth-1),var(--r-myth-2),var(--r-myth-3),var(--r-myth-4),var(--r-myth-5));-webkit-background-clip:text;-webkit-text-fill-color:transparent;border-color:rgba(255,255,255,0.3);}
+.rarity-chip.secret{color:#fff;border-color:rgba(255,255,255,0.4);background:linear-gradient(120deg,#000 0%,#fff 20%,#000 40%,#fff 60%,#000 80%,#fff 100%);background-size:300% 100%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:holoShift 5s linear infinite;}
+@keyframes holoShift{0%{background-position:0 0;}100%{background-position:300% 0;}}
+
+.locations-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:28px;}
+.location-card{padding:22px 16px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--surface);text-align:center;transition:transform .25s var(--ease), border-color .25s;}
+.location-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,0.28);}
+.location-card .emoji{font-size:1.8em;margin-bottom:8px;display:block;}
+.location-card .name{font-family:var(--font-display);font-size:1.05em;}
+
+/* ---------- profile ---------- */
+.profile-head{display:flex;align-items:center;gap:22px;margin-bottom:32px;flex-wrap:wrap;}
+.profile-avatar{width:88px;height:88px;border-radius:50%;object-fit:cover;border:1px solid var(--line);background:var(--bg-soft);}
+.profile-name{font-family:var(--font-display);font-size:1.6em;}
+.profile-meta{color:var(--ink-dim);font-size:0.9em;margin-top:4px;}
+.xp-bar{height:6px;width:220px;max-width:60vw;border-radius:999px;background:var(--line-soft);overflow:hidden;margin-top:10px;}
+.xp-bar-fill{height:100%;background:linear-gradient(90deg,var(--ink-dim),var(--ink));border-radius:999px;}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;}
+.stat-card{padding:18px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--surface);}
+.stat-card .num{font-family:var(--font-mono);font-size:1.5em;}
+.stat-card .label{color:var(--ink-dim);font-size:0.8em;margin-top:4px;}
+
+/* ---------- login overlay ---------- */
+#loginOverlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:rgba(5,6,8,0.78);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .4s var(--ease);padding:20px;}
+#loginOverlay.visible{opacity:1;pointer-events:auto;}
+.login-card{position:relative;width:min(380px,100%);padding:38px 30px;text-align:center;border-radius:24px;}
+.login-card h2{font-family:var(--font-display);font-size:1.5em;margin-bottom:8px;}
+.login-card p{color:var(--ink-dim);font-size:0.88em;margin-bottom:26px;}
+.login-close{position:absolute;top:14px;right:18px;cursor:pointer;color:var(--ink-faint);font-size:1.3em;padding:6px;line-height:1;}
+
+/* ---------- toast + setup banner ---------- */
+.toast-wrap{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:8px;align-items:center;width:max-content;max-width:90vw;}
+.toast{padding:10px 20px;border-radius:999px;font-size:0.85em;text-align:center;}
+@media(max-width:780px){.toast-wrap{bottom:72px;}}
+.setup-banner{position:fixed;top:0;left:0;right:0;z-index:400;background:#1a1300;border-bottom:1px solid rgba(226,185,88,0.35);color:var(--r-legendary);font-family:var(--font-mono);font-size:0.74em;text-align:center;padding:9px 16px;display:none;}
+</style>
+</head>
+<body>
+
+<div class="setup-banner" id="setupBanner">OASIS isn't connected to Supabase / Discord yet — fill in the config constants near the top of the script tag below.</div>
+<div id="particles"></div>
+
+<nav id="mainNav" class="glass">
+  <div class="nav-brand">OASIS</div>
+  <div class="nav-links" id="navLinks">
+    <div class="nav-link active" data-page="home" onclick="goToPage('home')">Home</div>
+    <div class="nav-link" data-page="gacha" onclick="goToPage('gacha')">Gacha</div>
+    <div class="nav-link" data-page="collection" onclick="goToPage('collection')">Collection</div>
+    <div class="nav-link" data-page="minigames" onclick="goToPage('minigames')">Minigames</div>
+    <div class="nav-link" data-page="social" onclick="goToPage('social')">Social Hub</div>
+    <div class="nav-link" data-page="profile" onclick="goToPage('profile')">Profile</div>
+    <div class="nav-link" id="navAdminLink" data-page="admin" onclick="goToPage('admin')" style="display:none;">Admin</div>
+  </div>
+  <div class="nav-coins" id="navCoins" style="display:none;">✦ <span id="navCoinsValue">0</span></div>
+  <div id="navAuthArea">
+    <button class="btn-discord" onclick="openLoginOverlay()">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.8 19.8 0 0 0-4.885-1.515.07.07 0 0 0-.075.035c-.21.375-.444.864-.608 1.25a18.3 18.3 0 0 0-5.487 0 12 12 0 0 0-.617-1.25.077.077 0 0 0-.075-.035A19.8 19.8 0 0 0 3.68 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14 14 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13 13 0 0 1-1.872-.892.077.077 0 0 1-.008-.128q.188-.141.372-.288a.074.074 0 0 1 .077-.01c3.927 1.793 8.18 1.793 12.061 0a.073.073 0 0 1 .078.009q.184.148.372.29a.077.077 0 0 1-.006.127 12 12 0 0 1-1.873.892.076.076 0 0 0-.04.107c.36.698.772 1.364 1.225 1.993a.076.076 0 0 0 .084.029 19.9 19.9 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.06.06 0 0 0-.031-.03M8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.956 2.418-2.157 2.418m7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.946 2.418-2.157 2.418"/></svg>
+      <span>Continue with Discord</span>
+    </button>
+  </div>
+  <div class="nav-profile" id="navProfile" style="display:none;" onclick="goToPage('profile')" role="button" tabindex="0">
+    <img class="nav-avatar" id="navAvatar" src="" alt=""/>
+    <span id="navUsername" style="font-size:0.9em;"></span>
+  </div>
+</nav>
+
+<main>
+
+  <section class="page active" id="page-home">
+    <div class="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <div class="hero-eyebrow">✦ welcome to ✦</div>
+        <h1 class="hero-title">OASIS</h1>
+        <p class="hero-tagline">A Place for All That Could Be.</p>
+        <div class="hero-cta">
+          <button class="btn-discord" onclick="openLoginOverlay()">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.8 19.8 0 0 0-4.885-1.515.07.07 0 0 0-.075.035c-.21.375-.444.864-.608 1.25a18.3 18.3 0 0 0-5.487 0 12 12 0 0 0-.617-1.25.077.077 0 0 0-.075-.035A19.8 19.8 0 0 0 3.68 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14 14 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13 13 0 0 1-1.872-.892.077.077 0 0 1-.008-.128q.188-.141.372-.288a.074.074 0 0 1 .077-.01c3.927 1.793 8.18 1.793 12.061 0a.073.073 0 0 1 .078.009q.184.148.372.29a.077.077 0 0 1-.006.127 12 12 0 0 1-1.873.892.076.076 0 0 0-.04.107c.36.698.772 1.364 1.225 1.993a.076.076 0 0 0 .084.029 19.9 19.9 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.06.06 0 0 0-.031-.03M8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.956 2.418-2.157 2.418m7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.946 2.418-2.157 2.418"/></svg>
+            <span>Continue with Discord</span>
+          </button>
+          <button class="hero-guest" onclick="continueAsGuest()">or wander in as a guest</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="text-align:center;">
+      <div class="section-title">The paradise is still taking shape</div>
+      <p class="section-sub">Gacha, collections, minigames, the social hub and player rooms are being built in stages. Home and sign-in are live — the rest arrives as each stage is built.</p>
+    </div>
+  </section>
+
+  <section class="page" id="page-gacha">
+    <div class="coming-soon">
+      <span class="stage-tag">Stage 2</span>
+      <h2>The gacha sanctum</h2>
+      <p>Single & 10-pulls, soft/hard pity, and the Limited, Standard, Beginner, Mythical and Secret banners open here.</p>
+      <div class="chip-row">
+        <span class="rarity-chip common">Common</span>
+        <span class="rarity-chip uncommon">Uncommon</span>
+        <span class="rarity-chip rare">Rare</span>
+        <span class="rarity-chip epic">Epic</span>
+        <span class="rarity-chip legendary">Legendary</span>
+        <span class="rarity-chip mythical">Mythical</span>
+        <span class="rarity-chip secret">Secret</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-collection">
+    <div class="coming-soon">
+      <span class="stage-tag">Stage 2</span>
+      <h2>Collection galleries</h2>
+      <p>Every anime series gets its own gallery of owned cards and locked silhouettes, with completion tracking — across characters, skins, pets, toys, items and cosmetics.</p>
+    </div>
+  </section>
+
+  <section class="page" id="page-minigames">
+    <div class="coming-soon">
+      <span class="stage-tag">Stage 3</span>
+      <h2>The arcade</h2>
+      <p>Anime Quiz, Memory Match, Character Guessing, Reaction Challenge, Typing Challenge, Card Puzzle and Trivia — with daily challenges, leaderboards and personal records.</p>
+    </div>
+  </section>
+
+  <section class="page" id="page-social">
+    <div class="coming-soon">
+      <span class="stage-tag">Stage 4</span>
+      <h2>The OASIS Social Hub</h2>
+      <p>Wander between locations without leaving the page, visit friends, and decorate a room of your own.</p>
+      <div class="locations-grid">
+        <div class="location-card"><span class="emoji">⛲</span><div class="name">Plaza</div></div>
+        <div class="location-card"><span class="emoji">🍡</span><div class="name">Food Court</div></div>
+        <div class="location-card"><span class="emoji">🕹️</span><div class="name">Arcade</div></div>
+        <div class="location-card"><span class="emoji">🎬</span><div class="name">Cinema</div></div>
+        <div class="location-card"><span class="emoji">🌿</span><div class="name">Garden</div></div>
+        <div class="location-card"><span class="emoji">🚪</span><div class="name">Player Rooms</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-profile">
+    <div id="profileLoggedOut" class="coming-soon">
+      <h2>Not signed in</h2>
+      <p>Continue with Discord to see your profile here.</p>
+    </div>
+    <div id="profileLoggedIn" style="display:none;">
+      <div class="profile-head">
+        <img class="profile-avatar" id="profileAvatar" src="" alt=""/>
+        <div>
+          <div class="profile-name" id="profileUsername">Wanderer</div>
+          <div class="profile-meta">Level <span id="profileLevel">1</span> · joined <span id="profileJoined">—</span></div>
+          <div class="xp-bar"><div class="xp-bar-fill" id="profileXpBar" style="width:0%;"></div></div>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="num" id="statCoins">0</div><div class="label">Oasis Coins</div></div>
+        <div class="stat-card"><div class="num" id="statCards">0</div><div class="label">Cards collected</div></div>
+        <div class="stat-card"><div class="num">—</div><div class="label">Completion</div></div>
+        <div class="stat-card"><div class="num">—</div><div class="label">Achievements</div></div>
+      </div>
+      <p class="section-sub" style="margin-top:22px;text-align:center;">Currencies, collection stats and achievements fill in as each stage builds — your profile is already saving to the cloud.</p>
+    </div>
+  </section>
+
+  <section class="page" id="page-admin">
+    <div class="coming-soon">
+      <span class="stage-tag">Stage 5</span>
+      <h2>Admin panel</h2>
+      <p>Card, banner, pity, shop and minigame management arrive once their systems exist to manage.</p>
+    </div>
+  </section>
+
+</main>
+
+<div id="loginOverlay">
+  <div class="login-card glass">
+    <button class="login-close" onclick="closeLoginOverlay()" aria-label="Close">✕</button>
+    <h2>Enter OASIS</h2>
+    <p>Sign in with Discord to save your progress to the cloud, or wander in as a guest for now.</p>
+    <div class="hero-cta">
+      <button class="btn-discord" onclick="loginDiscord()" style="width:100%;justify-content:center;">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.8 19.8 0 0 0-4.885-1.515.07.07 0 0 0-.075.035c-.21.375-.444.864-.608 1.25a18.3 18.3 0 0 0-5.487 0 12 12 0 0 0-.617-1.25.077.077 0 0 0-.075-.035A19.8 19.8 0 0 0 3.68 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14 14 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13 13 0 0 1-1.872-.892.077.077 0 0 1-.008-.128q.188-.141.372-.288a.074.074 0 0 1 .077-.01c3.927 1.793 8.18 1.793 12.061 0a.073.073 0 0 1 .078.009q.184.148.372.29a.077.077 0 0 1-.006.127 12 12 0 0 1-1.873.892.076.076 0 0 0-.04.107c.36.698.772 1.364 1.225 1.993a.076.076 0 0 0 .084.029 19.9 19.9 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.06.06 0 0 0-.031-.03M8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.956 2.418-2.157 2.418m7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.946 2.418-2.157 2.418"/></svg>
+        <span>Continue with Discord</span>
+      </button>
+      <button class="hero-guest" onclick="continueAsGuest()">continue as a guest</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// CONFIG — fill these in with your own OASIS project values.
+// SUPABASE_PUBLISHABLE_KEY is safe to expose here (it's the browser-facing
+// replacement for the old "anon" key). NEVER put the secret key, or the
+// Discord client secret, in this file — those only ever live in the
+// api/discord-callback.js environment variables on Vercel.
+// ══════════════════════════════════════════════
+const SUPABASE_URL = 'YOUR_SUPABASE_URL';                     // e.g. https://xxxxxxxx.supabase.co
+const SUPABASE_PUBLISHABLE_KEY = 'YOUR_SUPABASE_PUBLISHABLE_KEY'; // starts with sb_publishable_
+const DISCORD_CLIENT_ID = 'YOUR_DISCORD_CLIENT_ID';
+const DISCORD_SCOPE = 'identify';
+const DISCORD_REDIRECT = window.location.origin + '/callback';
+
+const CONFIGURED = SUPABASE_URL.startsWith('https://') && !SUPABASE_PUBLISHABLE_KEY.startsWith('YOUR_');
+
+let supabase = null;
+if (CONFIGURED) {
+  supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+} else {
+  document.getElementById('setupBanner').style.display = 'block';
+}
+
+const state = { session: null, profile: null, isAdmin: false, isGuest: false };
+
+// ---------- ambient particles ----------
+function spawnParticles(n = 32) {
+  const wrap = document.getElementById('particles');
+  for (let i = 0; i < n; i++) {
+    const m = document.createElement('div');
+    m.className = 'mote';
+    const size = 2 + Math.random() * 4;
+    m.style.width = size + 'px';
+    m.style.height = size + 'px';
+    m.style.left = Math.random() * 100 + 'vw';
+    m.style.setProperty('--drift-x', (Math.random() * 80 - 40) + 'px');
+    m.style.setProperty('--mote-op', (0.22 + Math.random() * 0.35).toFixed(2));
+    m.style.animationDuration = (14 + Math.random() * 18) + 's';
+    m.style.animationDelay = (Math.random() * -30) + 's';
+    wrap.appendChild(m);
+  }
+}
+spawnParticles();
+
+// ---------- navigation ----------
+function goToPage(name) {
+  if (name === 'admin' && !state.isAdmin) name = 'home';
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  const target = document.getElementById('page-' + name);
+  if (target) target.classList.add('active');
+  const link = document.querySelector(`.nav-link[data-page="${name}"]`);
+  if (link) link.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+// ---------- toast ----------
+function showToast(msg) {
+  const wrap = document.getElementById('toastWrap');
+  const t = document.createElement('div');
+  t.className = 'toast glass';
+  t.textContent = msg;
+  wrap.appendChild(t);
+  setTimeout(() => { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 400); }, 3200);
+}
+
+// ---------- login overlay ----------
+function openLoginOverlay() { document.getElementById('loginOverlay').classList.add('visible'); }
+function closeLoginOverlay() { document.getElementById('loginOverlay').classList.remove('visible'); }
+
+// ---------- auth ----------
+// loginDiscord() sends the browser to Discord; Discord redirects to our Vercel
+// serverless function at /callback (api/discord-callback.js), which exchanges
+// the code server-side and sends the browser on to Supabase's own verify URL.
+// Supabase redirects back here with a real session in the URL hash, which
+// supabase-js picks up automatically (detectSessionInUrl defaults to true).
+function loginDiscord() {
+  if (!CONFIGURED) { showToast('Connect Supabase + Discord first — see the setup steps.'); return; }
+  const stateParam = crypto.randomUUID();
+  document.cookie = `oasis_oauth_state=${stateParam}; max-age=600; path=/; samesite=lax`;
+  const url = `https://discord.com/oauth2/authorize`
+    + `?client_id=${encodeURIComponent(DISCORD_CLIENT_ID)}`
+    + `&redirect_uri=${encodeURIComponent(DISCORD_REDIRECT)}`
+    + `&response_type=code`
+    + `&scope=${encodeURIComponent(DISCORD_SCOPE)}`
+    + `&state=${stateParam}`;
+  window.location.href = url;
+}
+
+function continueAsGuest() {
+  closeLoginOverlay();
+  state.isGuest = true;
+  showToast('Wandering in as a guest — sign in with Discord whenever you want this to save.');
+}
+
+async function loadProfile() {
+  if (!supabase) return;
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) return;
+  state.session = session;
+  const { data: rows, error } = await supabase.from('profiles').select('*').eq('user_id', session.user.id).limit(1);
+  if (error) { console.error(error); return; }
+  state.profile = rows && rows[0];
+  state.isAdmin = !!(state.profile && state.profile.is_admin);
+  renderAuthedUI();
+}
+
+function renderAuthedUI() {
+  const p = state.profile;
+  if (!p) return;
+  const avatar = p.avatar_url || 'https://cdn.discordapp.com/embed/avatars/0.png';
+
+  document.getElementById('navAuthArea').style.display = 'none';
+  document.getElementById('navProfile').style.display = 'flex';
+  document.getElementById('navAvatar').src = avatar;
+  document.getElementById('navUsername').textContent = p.username;
+  document.getElementById('navCoins').style.display = 'flex';
+  document.getElementById('navCoinsValue').textContent = p.oasis_coins ?? 0;
+  document.getElementById('navAdminLink').style.display = state.isAdmin ? 'block' : 'none';
+
+  document.getElementById('profileLoggedOut').style.display = 'none';
+  document.getElementById('profileLoggedIn').style.display = 'block';
+  document.getElementById('profileAvatar').src = avatar;
+  document.getElementById('profileUsername').textContent = p.username;
+  document.getElementById('profileLevel').textContent = p.level ?? 1;
+  document.getElementById('profileJoined').textContent = p.created_at
+    ? new Date(p.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short' })
+    : '—';
+  document.getElementById('profileXpBar').style.width = Math.min(100, (p.xp || 0) % 100) + '%';
+  document.getElementById('statCoins').textContent = p.oasis_coins ?? 0;
+  document.getElementById('statCards').textContent = 0; // wires up once the collection table exists (Stage 2)
+
+  closeLoginOverlay();
+  showToast(`✦ Welcome, ${p.username} ✦`);
+}
+
+async function logout() {
+  if (supabase) await supabase.auth.signOut();
+  window.location.reload();
+}
+
+async function initAuth() {
+  if (!supabase) return;
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('error')) {
+    showToast('Sign-in failed: ' + params.get('error'));
+    window.history.replaceState({}, document.title, '/');
+  }
+
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_IN' && session) {
+      if (window.location.hash.includes('access_token')) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+      loadProfile();
+    }
+    if (event === 'SIGNED_OUT') {
+      state.session = null; state.profile = null; state.isAdmin = false;
+    }
+  });
+
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session) loadProfile();
+}
+
+initAuth();
+goToPage('home');
+</script>
+</body>
+</html>
