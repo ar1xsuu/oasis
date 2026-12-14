@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <title>OASIS ✦ A Place for All That Could Be</title>
 <meta name="description" content="OASIS — a dreamlike anime gacha sanctuary. Collect characters, skins, pets and more, play minigames, and explore a living paradise with friends."/>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12.5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
@@ -57,19 +57,20 @@ h1,h2,h3{font-weight:400;}
   90%{opacity:var(--mote-op,.45);}
   100%{transform:translate(calc(var(--drift-x,20px) * 2), -112vh) scale(.5);opacity:0;}
 }
-@media (prefers-reduced-motion: reduce){ .mote{display:none;} .page{animation:none !important;} }
+@media (prefers-reduced-motion: reduce){ .mote{display:none;} .page{animation:none !important;} .reveal-card{animation:none !important;opacity:1 !important;transform:none !important;} }
 
 /* ---------- glass ---------- */
 .glass{background:var(--surface);border:1px solid var(--line);backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);}
 
 /* ---------- nav ---------- */
-#mainNav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:18px;padding:14px 28px;border-left:none;border-right:none;border-top:none;}
+#mainNav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:18px;padding:calc(14px + env(safe-area-inset-top,0px)) 28px 14px;border-left:none;border-right:none;border-top:none;}
 .nav-brand{font-family:var(--font-display);font-size:1.3em;letter-spacing:0.08em;white-space:nowrap;}
 .nav-links{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none;}
 .nav-links::-webkit-scrollbar{display:none;}
-.nav-link{padding:8px 16px;border-radius:999px;border:1px solid transparent;color:var(--ink-dim);font-size:0.92em;cursor:pointer;transition:all .25s var(--ease);white-space:nowrap;}
+.nav-link{display:flex;align-items:center;gap:7px;padding:8px 16px;border-radius:999px;border:1px solid transparent;color:var(--ink-dim);font-size:0.92em;cursor:pointer;transition:all .25s var(--ease);white-space:nowrap;}
 .nav-link:hover{color:var(--ink);background:var(--surface);}
 .nav-link.active{color:var(--ink);background:var(--surface-strong);border-color:var(--line);}
+.nav-icon{width:17px;height:17px;flex:none;opacity:0.9;}
 .nav-coins{display:flex;align-items:center;gap:7px;font-family:var(--font-mono);font-size:0.85em;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);white-space:nowrap;}
 .nav-profile{display:flex;align-items:center;gap:10px;cursor:pointer;padding:4px 10px 4px 4px;border-radius:999px;border:1px solid transparent;white-space:nowrap;}
 .nav-profile:hover{border-color:var(--line);}
@@ -78,10 +79,12 @@ h1,h2,h3{font-weight:400;}
 .btn-discord:hover{border-color:rgba(255,255,255,0.32);transform:translateY(-1px);}
 .btn-discord svg{width:16px;height:16px;flex:none;}
 @media(max-width:780px){
-  #mainNav{top:auto;bottom:0;padding:8px 6px;border-bottom:none;border-top:1px solid var(--line);gap:8px;}
+  #mainNav{top:auto;bottom:0;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));border-bottom:none;border-top:1px solid var(--line);gap:6px;}
   .nav-brand{display:none;}
-  .nav-links{justify-content:flex-start;gap:2px;}
-  .nav-link{padding:8px 11px;font-size:0.76em;}
+  .nav-links{justify-content:flex-start;gap:0;}
+  .nav-link{flex-direction:column;gap:2px;padding:7px 10px;min-width:46px;font-size:0.78em;border-radius:14px;}
+  .nav-icon{width:19px;height:19px;}
+  .nav-link .nav-label{font-size:0.68em;}
   .nav-coins{display:none;}
   .btn-discord span{display:none;}
   .btn-discord{padding:10px;}
@@ -92,7 +95,7 @@ main{position:relative;z-index:2;min-height:100vh;}
 .page{display:none;padding:100px 28px 80px;max-width:1180px;margin:0 auto;animation:fadeUp .5s var(--ease);}
 .page.active{display:block;}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
-@media(max-width:780px){.page{padding:84px 16px 110px;}}
+@media(max-width:780px){.page{padding:84px 16px calc(112px + env(safe-area-inset-bottom,0px));}}
 
 /* ---------- hero ---------- */
 .hero{position:relative;min-height:88vh;margin:-100px -28px 48px;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;border-radius:0 0 32px 32px;}
@@ -104,7 +107,7 @@ main{position:relative;z-index:2;min-height:100vh;}
 .hero-tagline{font-size:1.15em;color:var(--ink-dim);margin:18px 0 36px;font-style:italic;}
 .hero-cta{display:flex;flex-direction:column;align-items:center;gap:14px;}
 .hero-guest{font-size:0.85em;color:var(--ink-faint);cursor:pointer;text-decoration:underline;text-underline-offset:3px;background:none;}
-@media(max-width:780px){.hero{min-height:78vh;margin:-84px -16px 36px;}}
+@media(max-width:780px){.hero{min-height:78vh;margin:calc(-84px - env(safe-area-inset-top,0px)) -16px 36px;padding-top:env(safe-area-inset-top,0px);}}
 
 /* ---------- panels / shared ---------- */
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:30px;}
@@ -116,7 +119,7 @@ main{position:relative;z-index:2;min-height:100vh;}
 .coming-soon p{color:var(--ink-dim);max-width:480px;margin:0 auto;}
 
 .chip-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:28px;}
-.rarity-chip{font-family:var(--font-mono);font-size:0.78em;padding:7px 14px;border-radius:999px;border:1px solid var(--line);}
+.rarity-chip{font-family:var(--font-mono);font-size:0.78em;padding:7px 14px;border-radius:999px;border:1px solid var(--line);display:inline-block;}
 .rarity-chip.common{color:var(--r-common);border-color:rgba(154,161,171,.4);}
 .rarity-chip.uncommon{color:var(--r-uncommon);border-color:rgba(73,192,138,.4);}
 .rarity-chip.rare{color:var(--r-rare);border-color:rgba(91,150,221,.4);}
@@ -144,18 +147,99 @@ main{position:relative;z-index:2;min-height:100vh;}
 .stat-card .num{font-family:var(--font-mono);font-size:1.5em;}
 .stat-card .label{color:var(--ink-dim);font-size:0.8em;margin-top:4px;}
 
+/* ---------- gacha page ---------- */
+.gacha-layout{display:grid;grid-template-columns:300px 1fr;gap:22px;align-items:start;}
+@media(max-width:1000px){.gacha-layout{grid-template-columns:1fr;}}
+.banner-list{display:flex;flex-direction:column;gap:10px;}
+@media(max-width:1000px){.banner-list{flex-direction:row;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;}}
+.banner-card{padding:16px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--surface);cursor:pointer;transition:all .2s var(--ease);text-align:left;}
+@media(max-width:1000px){.banner-card{min-width:210px;flex:none;}}
+.banner-card:hover{border-color:rgba(255,255,255,0.25);}
+.banner-card.selected{background:var(--surface-strong);border-color:rgba(255,255,255,0.4);}
+.banner-card .b-type{font-family:var(--font-mono);font-size:0.68em;color:var(--ink-faint);text-transform:lowercase;}
+.banner-card .b-name{font-family:var(--font-display);font-size:1.15em;margin:4px 0 2px;}
+.banner-card .b-ends{font-size:0.72em;color:var(--r-legendary);margin-top:4px;}
+.pull-stage{padding:28px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);}
+@media(max-width:600px){.pull-stage{padding:20px;}}
+.pull-stage-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:14px;}
+.pull-stage-desc{color:var(--ink-dim);font-size:0.9em;max-width:60ch;margin-top:4px;}
+.pity-row{display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:0.74em;color:var(--ink-dim);margin:16px 0;flex-wrap:wrap;}
+.pity-bar{flex:1;min-width:80px;height:5px;border-radius:999px;background:var(--line-soft);overflow:hidden;}
+.pity-bar-fill{height:100%;background:linear-gradient(90deg,var(--r-legendary),#fff);border-radius:999px;transition:width .4s var(--ease);}
+.pull-buttons{display:flex;gap:12px;flex-wrap:wrap;}
+.btn-pull{padding:13px 26px;border-radius:999px;border:1px solid var(--line);background:var(--surface-strong);font-size:0.92em;transition:all .2s var(--ease);}
+.btn-pull:hover{border-color:rgba(255,255,255,0.4);transform:translateY(-1px);}
+.btn-pull:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+.btn-pull .cost{display:block;font-family:var(--font-mono);font-size:0.78em;color:var(--ink-faint);margin-top:2px;}
+.rates-note{margin-top:16px;font-size:0.76em;color:var(--ink-faint);line-height:1.7;}
+
+/* ---------- pull reveal overlay ---------- */
+#pullReveal{position:fixed;inset:0;z-index:250;background:rgba(5,6,8,0.92);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;padding:24px;}
+#pullReveal.visible{opacity:1;pointer-events:auto;}
+.reveal-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;max-width:700px;width:100%;justify-content:center;}
+@media(max-width:700px){.reveal-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-width:420px;}}
+@media(max-width:420px){.reveal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}}
+.reveal-card{aspect-ratio:3/4;border-radius:12px;border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;opacity:0;transform:scale(.7) translateY(10px);animation:revealIn .5s var(--ease) forwards;position:relative;overflow:hidden;background:var(--bg-soft);}
+@keyframes revealIn{to{opacity:1;transform:scale(1) translateY(0);}}
+.reveal-card .initial{font-family:var(--font-display);font-size:1.8em;}
+.reveal-card .rname{font-size:0.66em;margin-top:6px;padding:0 4px;}
+.reveal-card .rtag{font-family:var(--font-mono);font-size:0.56em;text-transform:uppercase;letter-spacing:0.06em;margin-top:3px;opacity:0.8;}
+.reveal-card .dup-badge{position:absolute;top:5px;right:5px;font-family:var(--font-mono);font-size:0.55em;background:rgba(0,0,0,0.5);padding:2px 5px;border-radius:5px;}
+.reveal-card.common{border-color:var(--r-common);box-shadow:0 0 16px -4px var(--r-common);}
+.reveal-card.uncommon{border-color:var(--r-uncommon);box-shadow:0 0 16px -4px var(--r-uncommon);}
+.reveal-card.rare{border-color:var(--r-rare);box-shadow:0 0 18px -3px var(--r-rare);}
+.reveal-card.epic{border-color:var(--r-epic);box-shadow:0 0 20px -3px var(--r-epic);}
+.reveal-card.legendary{border-color:var(--r-legendary);box-shadow:0 0 26px -2px var(--r-legendary);}
+.reveal-card.mythical{border-color:#fff;box-shadow:0 0 30px -2px rgba(255,255,255,0.6);}
+.reveal-card.secret{border-color:#fff;box-shadow:0 0 34px 0 rgba(255,255,255,0.75);}
+.reveal-card.secret::before{content:'';position:absolute;inset:0;background:linear-gradient(120deg,transparent,rgba(255,255,255,0.35),transparent);animation:holoSweep 2s linear infinite;}
+@keyframes holoSweep{0%{transform:translateX(-120%) rotate(20deg);}100%{transform:translateX(120%) rotate(20deg);}}
+.reveal-footer{margin-top:28px;text-align:center;}
+.reveal-footer button{padding:11px 26px;border-radius:999px;border:1px solid var(--line);background:var(--surface-strong);min-height:44px;}
+
+/* ---------- collection page ---------- */
+.collection-summary{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:28px;}
+.series-block{margin-bottom:34px;}
+.series-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;flex-wrap:wrap;gap:8px;}
+.series-head h3{font-family:var(--font-display);font-size:1.3em;}
+.series-count{font-family:var(--font-mono);font-size:0.8em;color:var(--ink-dim);}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:12px;}
+.card-tile{aspect-ratio:3/4;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px;cursor:pointer;transition:transform .2s var(--ease);position:relative;}
+.card-tile:hover{transform:translateY(-2px);}
+.card-tile .initial{font-family:var(--font-display);font-size:1.5em;}
+.card-tile .cname{font-size:0.64em;margin-top:5px;line-height:1.25;padding:0 2px;}
+.card-tile .cqty{position:absolute;top:5px;right:5px;font-family:var(--font-mono);font-size:0.55em;background:rgba(0,0,0,0.5);padding:2px 5px;border-radius:5px;}
+.card-tile.locked{opacity:0.9;filter:grayscale(1);cursor:default;}
+.card-tile.locked .initial{opacity:0.25;}
+.card-tile.locked .cname{opacity:0.35;}
+.card-tile.common{border-color:var(--r-common);}
+.card-tile.uncommon{border-color:var(--r-uncommon);}
+.card-tile.rare{border-color:var(--r-rare);}
+.card-tile.epic{border-color:var(--r-epic);}
+.card-tile.legendary{border-color:var(--r-legendary);}
+.card-tile.mythical{border-color:#fff;}
+.card-tile.secret{border-color:#fff;}
+
+/* ---------- card detail modal ---------- */
+#cardDetail{position:fixed;inset:0;z-index:260;background:rgba(5,6,8,0.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;padding:20px;}
+#cardDetail.visible{opacity:1;pointer-events:auto;}
+.card-detail-box{position:relative;width:min(320px,100%);padding:34px 30px;text-align:center;border-radius:22px;}
+.card-detail-box .initial{font-family:var(--font-display);font-size:3em;}
+.card-detail-box h3{font-family:var(--font-display);font-size:1.4em;margin:14px 0 4px;}
+.card-detail-box .cd-meta{color:var(--ink-dim);font-size:0.85em;}
+
 /* ---------- login overlay ---------- */
 #loginOverlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:rgba(5,6,8,0.78);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .4s var(--ease);padding:20px;}
 #loginOverlay.visible{opacity:1;pointer-events:auto;}
 .login-card{position:relative;width:min(380px,100%);padding:38px 30px;text-align:center;border-radius:24px;}
 .login-card h2{font-family:var(--font-display);font-size:1.5em;margin-bottom:8px;}
 .login-card p{color:var(--ink-dim);font-size:0.88em;margin-bottom:26px;}
-.login-close{position:absolute;top:14px;right:18px;cursor:pointer;color:var(--ink-faint);font-size:1.3em;padding:6px;line-height:1;}
+.login-close{position:absolute;top:14px;right:18px;cursor:pointer;color:var(--ink-faint);font-size:1.3em;padding:8px;line-height:1;}
 
 /* ---------- toast + setup banner ---------- */
 .toast-wrap{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:8px;align-items:center;width:max-content;max-width:90vw;}
 .toast{padding:10px 20px;border-radius:999px;font-size:0.85em;text-align:center;}
-@media(max-width:780px){.toast-wrap{bottom:72px;}}
+@media(max-width:780px){.toast-wrap{bottom:calc(74px + env(safe-area-inset-bottom,0px));}}
 .setup-banner{position:fixed;top:0;left:0;right:0;z-index:400;background:#1a1300;border-bottom:1px solid rgba(226,185,88,0.35);color:var(--r-legendary);font-family:var(--font-mono);font-size:0.74em;text-align:center;padding:9px 16px;display:none;}
 </style>
 </head>
@@ -167,13 +251,34 @@ main{position:relative;z-index:2;min-height:100vh;}
 <nav id="mainNav" class="glass">
   <div class="nav-brand">OASIS</div>
   <div class="nav-links" id="navLinks">
-    <div class="nav-link active" data-page="home" onclick="goToPage('home')">Home</div>
-    <div class="nav-link" data-page="gacha" onclick="goToPage('gacha')">Gacha</div>
-    <div class="nav-link" data-page="collection" onclick="goToPage('collection')">Collection</div>
-    <div class="nav-link" data-page="minigames" onclick="goToPage('minigames')">Minigames</div>
-    <div class="nav-link" data-page="social" onclick="goToPage('social')">Social Hub</div>
-    <div class="nav-link" data-page="profile" onclick="goToPage('profile')">Profile</div>
-    <div class="nav-link" id="navAdminLink" data-page="admin" onclick="goToPage('admin')" style="display:none;">Admin</div>
+    <div class="nav-link active" data-page="home" onclick="goToPage('home')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20V10.5L12 4l8 6.5V20"/><path d="M9 20v-6h6v6"/></svg>
+      <span class="nav-label">Home</span>
+    </div>
+    <div class="nav-link" data-page="gacha" onclick="goToPage('gacha')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9h16L12 21 4 9z"/><path d="M8 4h8l4 5H4l4-5z"/></svg>
+      <span class="nav-label">Gacha</span>
+    </div>
+    <div class="nav-link" data-page="collection" onclick="goToPage('collection')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="4" width="11" height="15" rx="2" transform="rotate(-6 10 11)"/><rect x="7" y="5" width="12" height="16" rx="2"/></svg>
+      <span class="nav-label">Collection</span>
+    </div>
+    <div class="nav-link" data-page="minigames" onclick="goToPage('minigames')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg>
+      <span class="nav-label">Minigames</span>
+    </div>
+    <div class="nav-link" data-page="social" onclick="goToPage('social')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M15 9l-2 6-6 2 2-6 6-2z"/></svg>
+      <span class="nav-label">Social</span>
+    </div>
+    <div class="nav-link" data-page="profile" onclick="goToPage('profile')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8.5" r="3.5"/><path d="M4.5 20c1.4-3.8 4.2-5.8 7.5-5.8s6.1 2 7.5 5.8"/></svg>
+      <span class="nav-label">Profile</span>
+    </div>
+    <div class="nav-link" id="navAdminLink" data-page="admin" onclick="goToPage('admin')" style="display:none;">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="4"/><path d="M11 11l9 9m-3-3l2-2m-5 5l2-2"/></svg>
+      <span class="nav-label">Admin</span>
+    </div>
   </div>
   <div class="nav-coins" id="navCoins" style="display:none;">✦ <span id="navCoinsValue">0</span></div>
   <div id="navAuthArea">
@@ -210,32 +315,50 @@ main{position:relative;z-index:2;min-height:100vh;}
 
     <div class="panel" style="text-align:center;">
       <div class="section-title">The paradise is still taking shape</div>
-      <p class="section-sub">Gacha, collections, minigames, the social hub and player rooms are being built in stages. Home and sign-in are live — the rest arrives as each stage is built.</p>
+      <p class="section-sub">Gacha and collections are live. Minigames, the social hub and player rooms are being built in the stages after.</p>
     </div>
   </section>
 
   <section class="page" id="page-gacha">
-    <div class="coming-soon">
-      <span class="stage-tag">Stage 2</span>
-      <h2>The gacha sanctum</h2>
-      <p>Single & 10-pulls, soft/hard pity, and the Limited, Standard, Beginner, Mythical and Secret banners open here.</p>
-      <div class="chip-row">
-        <span class="rarity-chip common">Common</span>
-        <span class="rarity-chip uncommon">Uncommon</span>
-        <span class="rarity-chip rare">Rare</span>
-        <span class="rarity-chip epic">Epic</span>
-        <span class="rarity-chip legendary">Legendary</span>
-        <span class="rarity-chip mythical">Mythical</span>
-        <span class="rarity-chip secret">Secret</span>
+    <div class="section-title">Gacha Sanctum</div>
+    <p class="section-sub" style="margin-bottom:26px;">Pick a banner, then pull. Every pull is validated and rolled on the server — pity included.</p>
+    <div class="gacha-layout">
+      <div class="banner-list" id="bannerList">
+        <p class="section-sub" id="gachaLoadingMsg">Loading banners…</p>
+      </div>
+      <div class="pull-stage" id="pullStage" style="display:none;">
+        <div class="pull-stage-header">
+          <div>
+            <div class="section-title" id="pullBannerName" style="font-size:1.3em;margin-bottom:2px;"></div>
+            <div class="pull-stage-desc" id="pullBannerDesc"></div>
+          </div>
+          <div id="pullBannerChips"></div>
+        </div>
+        <div class="pity-row">
+          <span id="pityLabel">Pity</span>
+          <div class="pity-bar"><div class="pity-bar-fill" id="pityBarFill" style="width:0%;"></div></div>
+          <span id="pityCount">0 / 0</span>
+        </div>
+        <div class="pull-buttons">
+          <button class="btn-pull" id="pullOneBtn" onclick="doPull(1)">Pull ×1<span class="cost" id="costOne"></span></button>
+          <button class="btn-pull" id="pullTenBtn" onclick="doPull(10)">Pull ×10<span class="cost" id="costTen"></span></button>
+        </div>
+        <p class="rates-note" id="pullRatesNote"></p>
       </div>
     </div>
   </section>
 
   <section class="page" id="page-collection">
-    <div class="coming-soon">
-      <span class="stage-tag">Stage 2</span>
-      <h2>Collection galleries</h2>
-      <p>Every anime series gets its own gallery of owned cards and locked silhouettes, with completion tracking — across characters, skins, pets, toys, items and cosmetics.</p>
+    <div class="section-title">Collection</div>
+    <div class="collection-summary">
+      <p class="section-sub" style="margin:0;">Every series you've pulled from, gathered in one place.</p>
+      <div class="nav-coins"><span id="collectionOverall">— / —</span></div>
+    </div>
+    <div id="collectionBody">
+      <div class="coming-soon">
+        <h2>Sign in to see your collection</h2>
+        <p>Continue with Discord to start collecting — or pull a few cards first.</p>
+      </div>
     </div>
   </section>
 
@@ -283,7 +406,7 @@ main{position:relative;z-index:2;min-height:100vh;}
         <div class="stat-card"><div class="num">—</div><div class="label">Completion</div></div>
         <div class="stat-card"><div class="num">—</div><div class="label">Achievements</div></div>
       </div>
-      <p class="section-sub" style="margin-top:22px;text-align:center;">Currencies, collection stats and achievements fill in as each stage builds — your profile is already saving to the cloud.</p>
+      <p class="section-sub" style="margin-top:22px;text-align:center;">Level, completion % and achievements fill in as the next stages build.</p>
     </div>
   </section>
 
@@ -312,19 +435,33 @@ main{position:relative;z-index:2;min-height:100vh;}
   </div>
 </div>
 
+<div id="pullReveal">
+  <div class="reveal-grid" id="revealGrid"></div>
+  <div class="reveal-footer"><button onclick="closePullReveal()">Continue</button></div>
+</div>
+
+<div id="cardDetail">
+  <div class="card-detail-box glass">
+    <button class="login-close" onclick="closeCardDetail()" aria-label="Close">✕</button>
+    <div class="initial" id="cdInitial"></div>
+    <h3 id="cdName"></h3>
+    <p class="cd-meta" id="cdMeta"></p>
+  </div>
+</div>
+
 <div class="toast-wrap" id="toastWrap"></div>
 
 <script>
 // ══════════════════════════════════════════════
-// CONFIG — fill these in with your own OASIS project values.
-// SUPABASE_PUBLISHABLE_KEY is safe to expose here (it's the browser-facing
-// replacement for the old "anon" key). NEVER put the secret key, or the
-// Discord client secret, in this file — those only ever live in the
-// api/discord-callback.js environment variables on Vercel.
+// CONFIG — your OASIS project values. SUPABASE_PUBLISHABLE_KEY and
+// DISCORD_CLIENT_ID are meant to be public/client-facing — fine here.
+// The Discord CLIENT SECRET and the Supabase SECRET key must never appear
+// in this file; they only live as environment variables for
+// api/discord-callback.js on Vercel (see .env.local / SETUP steps).
 // ══════════════════════════════════════════════
-const SUPABASE_URL = 'YOUR_SUPABASE_URL';                     // e.g. https://xxxxxxxx.supabase.co
-const SUPABASE_PUBLISHABLE_KEY = 'YOUR_SUPABASE_PUBLISHABLE_KEY'; // starts with sb_publishable_
-const DISCORD_CLIENT_ID = 'YOUR_DISCORD_CLIENT_ID';
+const SUPABASE_URL = 'https://wjafibaeftxqcjjrtszw.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_OAabwI40_v9jQM5TUa3cNQ_bBwch1M2';
+const DISCORD_CLIENT_ID = '1581913982107910248';
 const DISCORD_SCOPE = 'identify';
 const DISCORD_REDIRECT = window.location.origin + '/callback';
 
@@ -337,7 +474,11 @@ if (CONFIGURED) {
   document.getElementById('setupBanner').style.display = 'block';
 }
 
-const state = { session: null, profile: null, isAdmin: false, isGuest: false };
+const state = { session: null, profile: null, isAdmin: false, isGuest: false, cardCount: 0 };
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
 
 // ---------- ambient particles ----------
 function spawnParticles(n = 32) {
@@ -368,6 +509,8 @@ function goToPage(name) {
   const link = document.querySelector(`.nav-link[data-page="${name}"]`);
   if (link) link.classList.add('active');
   window.scrollTo({ top: 0, behavior: 'instant' });
+  if (name === 'gacha') loadGachaPage();
+  if (name === 'collection') loadCollectionPage();
 }
 
 // ---------- toast ----------
@@ -385,11 +528,6 @@ function openLoginOverlay() { document.getElementById('loginOverlay').classList.
 function closeLoginOverlay() { document.getElementById('loginOverlay').classList.remove('visible'); }
 
 // ---------- auth ----------
-// loginDiscord() sends the browser to Discord; Discord redirects to our Vercel
-// serverless function at /callback (api/discord-callback.js), which exchanges
-// the code server-side and sends the browser on to Supabase's own verify URL.
-// Supabase redirects back here with a real session in the URL hash, which
-// supabase-js picks up automatically (detectSessionInUrl defaults to true).
 function loginDiscord() {
   if (!CONFIGURED) { showToast('Connect Supabase + Discord first — see the setup steps.'); return; }
   const stateParam = crypto.randomUUID();
@@ -418,6 +556,9 @@ async function loadProfile() {
   if (error) { console.error(error); return; }
   state.profile = rows && rows[0];
   state.isAdmin = !!(state.profile && state.profile.is_admin);
+  const { count } = await supabase.from('inventory').select('*', { count: 'exact', head: true });
+  state.cardCount = count || 0;
+  collectionLoaded = false;
   renderAuthedUI();
 }
 
@@ -444,7 +585,7 @@ function renderAuthedUI() {
     : '—';
   document.getElementById('profileXpBar').style.width = Math.min(100, (p.xp || 0) % 100) + '%';
   document.getElementById('statCoins').textContent = p.oasis_coins ?? 0;
-  document.getElementById('statCards').textContent = 0; // wires up once the collection table exists (Stage 2)
+  document.getElementById('statCards').textContent = state.cardCount ?? 0;
 
   closeLoginOverlay();
   showToast(`✦ Welcome, ${p.username} ✦`);
@@ -479,6 +620,168 @@ async function initAuth() {
   const { data: { session } } = await supabase.auth.getSession();
   if (session) loadProfile();
 }
+
+// ---------- rarity helpers ----------
+const RARITY_ORDER = ['common','uncommon','rare','epic','legendary','mythical','secret'];
+const RARITY_LABEL = { common:'Common', uncommon:'Uncommon', rare:'Rare', epic:'Epic', legendary:'Legendary', mythical:'Mythical', secret:'Secret' };
+
+// ---------- gacha page ----------
+let gachaLoaded = false, banners = [], selectedBanner = null;
+
+async function loadGachaPage() {
+  if (gachaLoaded || !supabase) return;
+  gachaLoaded = true;
+  const { data, error } = await supabase.from('banners').select('*').eq('active', true)
+    .or('ends_at.is.null,ends_at.gt.' + new Date().toISOString());
+  if (error) { console.error(error); document.getElementById('gachaLoadingMsg').textContent = 'Could not load banners yet.'; gachaLoaded = false; return; }
+  banners = data || [];
+  renderBannerList();
+  if (banners.length) selectBanner(banners[0].key);
+  else document.getElementById('gachaLoadingMsg').textContent = 'No banners yet — run schema_stage2.sql in Supabase.';
+}
+
+function renderBannerList() {
+  const wrap = document.getElementById('bannerList');
+  if (!banners.length) return;
+  wrap.innerHTML = banners.map(b => `
+    <div class="banner-card${selectedBanner === b.key ? ' selected' : ''}" onclick="selectBanner('${b.key}')">
+      <div class="b-type">${esc(b.banner_type)}</div>
+      <div class="b-name">${esc(b.name)}</div>
+      ${b.ends_at ? `<div class="b-ends">ends ${new Date(b.ends_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+async function selectBanner(key) {
+  selectedBanner = key;
+  renderBannerList();
+  const b = banners.find(x => x.key === key);
+  if (!b) return;
+  document.getElementById('pullStage').style.display = 'block';
+  document.getElementById('pullBannerName').textContent = b.name;
+  document.getElementById('pullBannerDesc').textContent = b.description || '';
+  document.getElementById('costOne').textContent = `${b.cost_single} ✦`;
+  document.getElementById('costTen').textContent = `${b.cost_ten} ✦`;
+  document.getElementById('pullRatesNote').textContent =
+    RARITY_ORDER.filter(r => b.rates[r]).map(r => `${RARITY_LABEL[r]} ${(b.rates[r] * 100).toFixed(b.rates[r] >= 0.01 ? 0 : 2)}%`).join(' · ');
+  document.getElementById('pullBannerChips').innerHTML = `<span class="rarity-chip ${b.pity_rarity}">pity target: ${RARITY_LABEL[b.pity_rarity]}</span>`;
+
+  if (state.session) {
+    const { data } = await supabase.from('banner_pity').select('pulls_since_pity_rarity').eq('banner_key', key).limit(1);
+    const count = (data && data[0] && data[0].pulls_since_pity_rarity) || 0;
+    document.getElementById('pityLabel').textContent = `Pity (${RARITY_LABEL[b.pity_rarity]})`;
+    document.getElementById('pityCount').textContent = `${count} / ${b.pity_hard}`;
+    document.getElementById('pityBarFill').style.width = Math.min(100, (count / b.pity_hard) * 100) + '%';
+  } else {
+    document.getElementById('pityLabel').textContent = 'Pity';
+    document.getElementById('pityCount').textContent = 'sign in to track';
+    document.getElementById('pityBarFill').style.width = '0%';
+  }
+}
+
+async function doPull(count) {
+  if (!state.session) { openLoginOverlay(); return; }
+  const b = banners.find(x => x.key === selectedBanner);
+  if (!b) return;
+  const cost = count === 10 ? b.cost_ten : b.cost_single;
+  if ((state.profile?.oasis_coins ?? 0) < cost) { showToast('Not enough Oasis Coins for that.'); return; }
+
+  document.getElementById('pullOneBtn').disabled = true;
+  document.getElementById('pullTenBtn').disabled = true;
+  try {
+    const { data, error } = await supabase.rpc('do_gacha_pull', { p_banner_key: selectedBanner, p_pull_count: count });
+    if (error) throw error;
+    state.profile.oasis_coins = data.remaining_coins;
+    document.getElementById('navCoinsValue').textContent = data.remaining_coins;
+    document.getElementById('statCoins').textContent = data.remaining_coins;
+    renderPullReveal(data.results);
+    selectBanner(selectedBanner);
+    collectionLoaded = false;
+  } catch (err) {
+    console.error(err);
+    showToast('Pull failed: ' + (err.message || 'unknown error'));
+  } finally {
+    document.getElementById('pullOneBtn').disabled = false;
+    document.getElementById('pullTenBtn').disabled = false;
+  }
+}
+
+function renderPullReveal(results) {
+  const grid = document.getElementById('revealGrid');
+  grid.innerHTML = results.map((r, i) => `
+    <div class="reveal-card ${r.rarity}" style="animation-delay:${(i * 0.12).toFixed(2)}s;">
+      ${r.is_duplicate ? '<div class="dup-badge">+1</div>' : ''}
+      <div class="initial">${esc(r.name.charAt(0))}</div>
+      <div class="rname">${esc(r.name)}</div>
+      <div class="rtag">${RARITY_LABEL[r.rarity]}</div>
+    </div>
+  `).join('');
+  document.getElementById('pullReveal').classList.add('visible');
+}
+function closePullReveal() { document.getElementById('pullReveal').classList.remove('visible'); }
+
+// ---------- collection page ----------
+let collectionLoaded = false, seriesCache = [], cardsCache = [];
+
+async function loadCollectionPage() {
+  if (!supabase) return;
+  if (!state.session) {
+    document.getElementById('collectionBody').innerHTML = `
+      <div class="coming-soon"><h2>Sign in to see your collection</h2><p>Continue with Discord to start collecting — or pull a few cards first.</p></div>`;
+    return;
+  }
+  if (collectionLoaded) return;
+  collectionLoaded = true;
+
+  const [{ data: series }, { data: cards }, { data: inv }] = await Promise.all([
+    supabase.from('anime_series').select('*').order('sort_order'),
+    supabase.from('cards').select('*').eq('is_active', true),
+    supabase.from('inventory').select('card_id,quantity'),
+  ]);
+  seriesCache = series || [];
+  cardsCache = cards || [];
+  const owned = {};
+  (inv || []).forEach(r => { owned[r.card_id] = r.quantity; });
+
+  if (!cardsCache.length) {
+    document.getElementById('collectionBody').innerHTML = '<p class="section-sub">No cards yet — run schema_stage2.sql in Supabase.</p>';
+    return;
+  }
+
+  let totalOwned = 0;
+  const blocks = seriesCache.map(s => {
+    const seriesCards = cardsCache.filter(c => c.anime_key === s.key)
+      .sort((a, b) => RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity));
+    const ownedInSeries = seriesCards.filter(c => owned[c.id]).length;
+    totalOwned += ownedInSeries;
+    const tiles = seriesCards.map(c => {
+      const qty = owned[c.id];
+      if (qty) {
+        return `<div class="card-tile ${c.rarity}" onclick='openCardDetail(${JSON.stringify(c.id)})'>
+          <div class="cqty">x${qty}</div><div class="initial">${esc(c.name.charAt(0))}</div><div class="cname">${esc(c.name)}</div></div>`;
+      }
+      return `<div class="card-tile locked ${c.rarity}"><div class="initial">?</div><div class="cname">Locked</div></div>`;
+    }).join('');
+    return `<div class="series-block">
+      <div class="series-head"><h3>${esc(s.name)}</h3><span class="series-count">${ownedInSeries} / ${seriesCards.length}</span></div>
+      <div class="card-grid">${tiles}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('collectionOverall').textContent = `${totalOwned} / ${cardsCache.length} collected`;
+  document.getElementById('collectionBody').innerHTML = blocks;
+}
+
+function openCardDetail(cardId) {
+  const c = cardsCache.find(x => x.id === cardId);
+  if (!c) return;
+  document.getElementById('cdInitial').textContent = c.name.charAt(0);
+  document.getElementById('cdName').textContent = c.name;
+  const seriesName = (seriesCache.find(s => s.key === c.anime_key) || {}).name || '';
+  document.getElementById('cdMeta').textContent = `${seriesName} · ${RARITY_LABEL[c.rarity]}`;
+  document.getElementById('cardDetail').classList.add('visible');
+}
+function closeCardDetail() { document.getElementById('cardDetail').classList.remove('visible'); }
 
 initAuth();
 goToPage('home');
