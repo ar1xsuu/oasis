@@ -467,9 +467,9 @@ const DISCORD_REDIRECT = window.location.origin + '/callback';
 
 const CONFIGURED = SUPABASE_URL.startsWith('https://') && !SUPABASE_PUBLISHABLE_KEY.startsWith('YOUR_');
 
-let supabase = null;
+let sb = null;
 if (CONFIGURED) {
-  supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 } else {
   document.getElementById('setupBanner').style.display = 'block';
 }
@@ -548,15 +548,15 @@ function continueAsGuest() {
 }
 
 async function loadProfile() {
-  if (!supabase) return;
-  const { data: { session } } = await supabase.auth.getSession();
+  if (!sb) return;
+  const { data: { session } } = await sb.auth.getSession();
   if (!session) return;
   state.session = session;
-  const { data: rows, error } = await supabase.from('profiles').select('*').eq('user_id', session.user.id).limit(1);
+  const { data: rows, error } = await sb.from('profiles').select('*').eq('user_id', session.user.id).limit(1);
   if (error) { console.error(error); return; }
   state.profile = rows && rows[0];
   state.isAdmin = !!(state.profile && state.profile.is_admin);
-  const { count } = await supabase.from('inventory').select('*', { count: 'exact', head: true });
+  const { count } = await sb.from('inventory').select('*', { count: 'exact', head: true });
   state.cardCount = count || 0;
   collectionLoaded = false;
   renderAuthedUI();
@@ -592,12 +592,12 @@ function renderAuthedUI() {
 }
 
 async function logout() {
-  if (supabase) await supabase.auth.signOut();
+  if (sb) await sb.auth.signOut();
   window.location.reload();
 }
 
 async function initAuth() {
-  if (!supabase) return;
+  if (!sb) return;
 
   const params = new URLSearchParams(window.location.search);
   if (params.get('error')) {
@@ -605,7 +605,7 @@ async function initAuth() {
     window.history.replaceState({}, document.title, '/');
   }
 
-  supabase.auth.onAuthStateChange((event, session) => {
+  sb.auth.onAuthStateChange((event, session) => {
     if (event === 'SIGNED_IN' && session) {
       if (window.location.hash.includes('access_token')) {
         window.history.replaceState({}, document.title, window.location.pathname);
@@ -617,7 +617,7 @@ async function initAuth() {
     }
   });
 
-  const { data: { session } } = await supabase.auth.getSession();
+  const { data: { session } } = await sb.auth.getSession();
   if (session) loadProfile();
 }
 
@@ -629,9 +629,9 @@ const RARITY_LABEL = { common:'Common', uncommon:'Uncommon', rare:'Rare', epic:'
 let gachaLoaded = false, banners = [], selectedBanner = null;
 
 async function loadGachaPage() {
-  if (gachaLoaded || !supabase) return;
+  if (gachaLoaded || !sb) return;
   gachaLoaded = true;
-  const { data, error } = await supabase.from('banners').select('*').eq('active', true)
+  const { data, error } = await sb.from('banners').select('*').eq('active', true)
     .or('ends_at.is.null,ends_at.gt.' + new Date().toISOString());
   if (error) { console.error(error); document.getElementById('gachaLoadingMsg').textContent = 'Could not load banners yet.'; gachaLoaded = false; return; }
   banners = data || [];
@@ -667,7 +667,7 @@ async function selectBanner(key) {
   document.getElementById('pullBannerChips').innerHTML = `<span class="rarity-chip ${b.pity_rarity}">pity target: ${RARITY_LABEL[b.pity_rarity]}</span>`;
 
   if (state.session) {
-    const { data } = await supabase.from('banner_pity').select('pulls_since_pity_rarity').eq('banner_key', key).limit(1);
+    const { data } = await sb.from('banner_pity').select('pulls_since_pity_rarity').eq('banner_key', key).limit(1);
     const count = (data && data[0] && data[0].pulls_since_pity_rarity) || 0;
     document.getElementById('pityLabel').textContent = `Pity (${RARITY_LABEL[b.pity_rarity]})`;
     document.getElementById('pityCount').textContent = `${count} / ${b.pity_hard}`;
@@ -689,7 +689,7 @@ async function doPull(count) {
   document.getElementById('pullOneBtn').disabled = true;
   document.getElementById('pullTenBtn').disabled = true;
   try {
-    const { data, error } = await supabase.rpc('do_gacha_pull', { p_banner_key: selectedBanner, p_pull_count: count });
+    const { data, error } = await sb.rpc('do_gacha_pull', { p_banner_key: selectedBanner, p_pull_count: count });
     if (error) throw error;
     state.profile.oasis_coins = data.remaining_coins;
     document.getElementById('navCoinsValue').textContent = data.remaining_coins;
@@ -724,7 +724,7 @@ function closePullReveal() { document.getElementById('pullReveal').classList.rem
 let collectionLoaded = false, seriesCache = [], cardsCache = [];
 
 async function loadCollectionPage() {
-  if (!supabase) return;
+  if (!sb) return;
   if (!state.session) {
     document.getElementById('collectionBody').innerHTML = `
       <div class="coming-soon"><h2>Sign in to see your collection</h2><p>Continue with Discord to start collecting — or pull a few cards first.</p></div>`;
@@ -734,9 +734,9 @@ async function loadCollectionPage() {
   collectionLoaded = true;
 
   const [{ data: series }, { data: cards }, { data: inv }] = await Promise.all([
-    supabase.from('anime_series').select('*').order('sort_order'),
-    supabase.from('cards').select('*').eq('is_active', true),
-    supabase.from('inventory').select('card_id,quantity'),
+    sb.from('anime_series').select('*').order('sort_order'),
+    sb.from('cards').select('*').eq('is_active', true),
+    sb.from('inventory').select('card_id,quantity'),
   ]);
   seriesCache = series || [];
   cardsCache = cards || [];
