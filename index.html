@@ -241,6 +241,51 @@ main{position:relative;z-index:2;min-height:100vh;}
 .toast{padding:10px 20px;border-radius:999px;font-size:0.85em;text-align:center;}
 @media(max-width:780px){.toast-wrap{bottom:calc(74px + env(safe-area-inset-bottom,0px));}}
 .setup-banner{position:fixed;top:0;left:0;right:0;z-index:400;background:#1a1300;border-bottom:1px solid rgba(226,185,88,0.35);color:var(--r-legendary);font-family:var(--font-mono);font-size:0.74em;text-align:center;padding:9px 16px;display:none;}
+
+/* ---------- time-of-day ambience (subtle — stays within the monochrome palette) ---------- */
+body[data-time="day"] .hero-bg{filter:grayscale(45%) brightness(0.72);}
+body[data-time="day"] .hero-overlay{background:radial-gradient(ellipse at 50% 30%, rgba(7,8,10,0.08), rgba(7,8,10,0.62) 60%), linear-gradient(180deg, rgba(7,8,10,0.08) 0%, rgba(7,8,10,0.42) 55%, var(--bg) 100%);}
+body[data-time="dawn"] .hero-bg, body[data-time="dusk"] .hero-bg{filter:grayscale(42%) sepia(10%) brightness(0.6);}
+body[data-time="dawn"] .hero-overlay{background:radial-gradient(ellipse at 50% 30%, rgba(42,34,28,0.2), rgba(18,13,13,0.74) 60%), linear-gradient(180deg, rgba(42,32,27,0.2) 0%, rgba(18,13,13,0.52) 55%, var(--bg) 100%);}
+body[data-time="dusk"] .hero-overlay{background:radial-gradient(ellipse at 50% 30%, rgba(36,25,30,0.24), rgba(16,10,14,0.78) 60%), linear-gradient(180deg, rgba(36,25,30,0.24) 0%, rgba(16,10,14,0.56) 55%, var(--bg) 100%);}
+
+/* ---------- profile dropdown ---------- */
+.profile-menu{position:fixed;top:64px;right:20px;z-index:60;min-width:210px;border-radius:16px;padding:7px;display:none;flex-direction:column;background:var(--bg-soft);border:1px solid var(--line);box-shadow:0 20px 44px -12px rgba(0,0,0,0.65);}
+.profile-menu.open{display:flex;}
+.pm-item{padding:10px 12px;border-radius:10px;font-size:0.86em;cursor:pointer;display:flex;align-items:center;gap:9px;}
+.pm-item span:first-of-type{flex:1;}
+.pm-item:hover{background:var(--surface);}
+.pm-item.soon{color:var(--ink-faint);}
+.pm-soon{font-family:var(--font-mono);font-size:0.64em;border:1px solid var(--line-soft);border-radius:999px;padding:1px 7px;flex:none;}
+.pm-divider{height:1px;background:var(--line-soft);margin:6px 6px;}
+@media(max-width:780px){.profile-menu{top:auto;bottom:calc(68px + env(safe-area-inset-bottom,0px));right:12px;left:12px;}}
+
+/* ---------- guide modal (reuses card-detail-box) ---------- */
+#guideModal{position:fixed;inset:0;z-index:260;background:rgba(5,6,8,0.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;padding:20px;}
+#guideModal.visible{opacity:1;pointer-events:auto;}
+.guide-step{padding:9px 2px;border-bottom:1px solid var(--line-soft);color:var(--ink-faint);font-size:0.9em;}
+.guide-step:last-child{border-bottom:none;}
+.guide-step.done{color:var(--ink);}
+.guide-step.done::after{content:' — live';font-size:0.75em;color:var(--r-uncommon);margin-left:6px;}
+
+/* ---------- home teaser grid ---------- */
+.wander-head{text-align:center;margin-bottom:22px;}
+.wander-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;}
+.wander-card{padding:22px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--surface);cursor:pointer;transition:all .25s var(--ease);}
+.wander-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,0.28);}
+.wander-card.live{border-color:rgba(226,185,88,0.28);}
+.wander-tag{font-family:var(--font-mono);font-size:0.62em;letter-spacing:0.05em;color:var(--ink-faint);text-transform:uppercase;margin-bottom:10px;}
+.wander-card.live .wander-tag{color:var(--r-legendary);}
+.wander-name{font-family:var(--font-display);font-size:1.25em;margin-bottom:8px;}
+.wander-flavor{color:var(--ink-dim);font-size:0.86em;font-style:italic;line-height:1.5;}
+
+/* ---------- banner flavor + per-type accent ---------- */
+.b-flavor{font-size:0.78em;color:var(--ink-dim);font-style:italic;margin-top:6px;line-height:1.4;}
+.banner-card.limited{border-color:rgba(91,150,221,0.3);}
+.banner-card.beginner{border-color:rgba(73,192,138,0.3);}
+
+/* ---------- coming-soon flavor line ---------- */
+.coming-soon-flavor{font-style:italic;color:var(--ink-faint);font-size:0.85em;margin-top:16px;}
 </style>
 </head>
 <body>
@@ -287,11 +332,32 @@ main{position:relative;z-index:2;min-height:100vh;}
       <span>Continue with Discord</span>
     </button>
   </div>
-  <div class="nav-profile" id="navProfile" style="display:none;" onclick="goToPage('profile')" role="button" tabindex="0">
+  <div class="nav-profile" id="navProfile" style="display:none;" onclick="toggleProfileMenu(event)" role="button" tabindex="0">
     <img class="nav-avatar" id="navAvatar" src="" alt=""/>
     <span id="navUsername" style="font-size:0.9em;"></span>
   </div>
 </nav>
+
+<div class="profile-menu" id="profileMenu">
+  <div class="pm-item" onclick="goToPage('profile');closeProfileMenu();">👤 <span>View Profile</span></div>
+  <div class="pm-item" onclick="showGuide();closeProfileMenu();">📖 <span>Guide</span></div>
+  <div class="pm-item soon" onclick="soonToast();">🎁 <span>Daily Rewards</span><span class="pm-soon">soon</span></div>
+  <div class="pm-item soon" onclick="soonToast();">🎫 <span>Redeem Codes</span><span class="pm-soon">soon</span></div>
+  <div class="pm-divider"></div>
+  <div class="pm-item" onclick="logout();closeProfileMenu();">🚪 <span>Sign Out</span></div>
+</div>
+
+<div id="guideModal">
+  <div class="card-detail-box glass" style="width:min(380px,100%);text-align:left;">
+    <button class="login-close" onclick="closeGuide()" aria-label="Close">✕</button>
+    <h3 style="font-family:var(--font-display);font-size:1.3em;margin-bottom:14px;">The Path So Far</h3>
+    <div class="guide-step done">Gacha Sanctum</div>
+    <div class="guide-step done">Collection</div>
+    <div class="guide-step">The Arcade — minigames</div>
+    <div class="guide-step">Social Hub + player rooms</div>
+    <div class="guide-step">Admin panel</div>
+  </div>
+</div>
 
 <main>
 
@@ -313,9 +379,36 @@ main{position:relative;z-index:2;min-height:100vh;}
       </div>
     </div>
 
-    <div class="panel" style="text-align:center;">
-      <div class="section-title">The paradise is still taking shape</div>
-      <p class="section-sub">Gacha and collections are live. Minigames, the social hub and player rooms are being built in the stages after.</p>
+    <div class="wander-head">
+      <div class="section-title">Wander Further</div>
+      <p class="section-sub">Five paths through the sanctuary. Two are open.</p>
+    </div>
+    <div class="wander-grid">
+      <div class="wander-card live" onclick="goToPage('gacha')">
+        <div class="wander-tag">live</div>
+        <div class="wander-name">Gacha Sanctum</div>
+        <div class="wander-flavor">Three banners wait behind the veil, each keeping its own pity.</div>
+      </div>
+      <div class="wander-card live" onclick="goToPage('collection')">
+        <div class="wander-tag">live</div>
+        <div class="wander-name">Collection</div>
+        <div class="wander-flavor">Every face you've met, kept safe in one gallery.</div>
+      </div>
+      <div class="wander-card" onclick="goToPage('minigames')">
+        <div class="wander-tag">stage 3</div>
+        <div class="wander-name">The Arcade</div>
+        <div class="wander-flavor">Quizzes, memory, and a few tests of reflex — still being built.</div>
+      </div>
+      <div class="wander-card" onclick="goToPage('social')">
+        <div class="wander-tag">stage 4</div>
+        <div class="wander-name">Social Hub</div>
+        <div class="wander-flavor">Six places to wander between, none of them empty for long.</div>
+      </div>
+      <div class="wander-card live" onclick="goToPage('profile')">
+        <div class="wander-tag">live</div>
+        <div class="wander-name">Your Profile</div>
+        <div class="wander-flavor">What you've gathered, and who you're becoming here.</div>
+      </div>
     </div>
   </section>
 
@@ -367,6 +460,7 @@ main{position:relative;z-index:2;min-height:100vh;}
       <span class="stage-tag">Stage 3</span>
       <h2>The arcade</h2>
       <p>Anime Quiz, Memory Match, Character Guessing, Reaction Challenge, Typing Challenge, Card Puzzle and Trivia — with daily challenges, leaderboards and personal records.</p>
+      <p class="coming-soon-flavor">The arcade lights haven't been lit yet — but every game behind them is already designed.</p>
     </div>
   </section>
 
@@ -383,6 +477,7 @@ main{position:relative;z-index:2;min-height:100vh;}
         <div class="location-card"><span class="emoji">🌿</span><div class="name">Garden</div></div>
         <div class="location-card"><span class="emoji">🚪</span><div class="name">Player Rooms</div></div>
       </div>
+      <p class="coming-soon-flavor">Every door above is already drawn. None of them open yet.</p>
     </div>
   </section>
 
@@ -415,6 +510,7 @@ main{position:relative;z-index:2;min-height:100vh;}
       <span class="stage-tag">Stage 5</span>
       <h2>Admin panel</h2>
       <p>Card, banner, pity, shop and minigame management arrive once their systems exist to manage.</p>
+      <p class="coming-soon-flavor">The keys are already cut. The locks aren't built yet.</p>
     </div>
   </section>
 
@@ -499,6 +595,15 @@ function spawnParticles(n = 32) {
 }
 spawnParticles();
 
+// ---------- time-of-day ambience ----------
+// A quiet, unique-to-OASIS touch: the hero's light shifts with the viewer's
+// own clock, instead of staying one fixed night scene.
+(function setTimeOfDay() {
+  const h = new Date().getHours();
+  const t = h < 5 ? 'night' : h < 8 ? 'dawn' : h < 17 ? 'day' : h < 20 ? 'dusk' : 'night';
+  document.body.setAttribute('data-time', t);
+})();
+
 // ---------- navigation ----------
 function goToPage(name) {
   if (name === 'admin' && !state.isAdmin) name = 'home';
@@ -526,6 +631,23 @@ function showToast(msg) {
 // ---------- login overlay ----------
 function openLoginOverlay() { document.getElementById('loginOverlay').classList.add('visible'); }
 function closeLoginOverlay() { document.getElementById('loginOverlay').classList.remove('visible'); }
+
+// ---------- profile dropdown + guide ----------
+function toggleProfileMenu(e) {
+  e.stopPropagation();
+  document.getElementById('profileMenu').classList.toggle('open');
+}
+function closeProfileMenu() { document.getElementById('profileMenu').classList.remove('open'); }
+document.addEventListener('click', (e) => {
+  const menu = document.getElementById('profileMenu');
+  const trigger = document.getElementById('navProfile');
+  if (menu.classList.contains('open') && !menu.contains(e.target) && !trigger.contains(e.target)) {
+    closeProfileMenu();
+  }
+});
+function soonToast() { showToast('Coming in a later stage.'); closeProfileMenu(); }
+function showGuide() { document.getElementById('guideModal').classList.add('visible'); }
+function closeGuide() { document.getElementById('guideModal').classList.remove('visible'); }
 
 // ---------- auth ----------
 function loginDiscord() {
@@ -624,6 +746,13 @@ async function initAuth() {
 // ---------- rarity helpers ----------
 const RARITY_ORDER = ['common','uncommon','rare','epic','legendary','mythical','secret'];
 const RARITY_LABEL = { common:'Common', uncommon:'Uncommon', rare:'Rare', epic:'Epic', legendary:'Legendary', mythical:'Mythical', secret:'Secret' };
+const BANNER_FLAVOR = {
+  standard: 'The door that never closes.',
+  limited: 'Here only while the stars allow it.',
+  beginner: 'A gentler welcome, for a little while.',
+  mythical: 'Something rarer stirs beyond this one.',
+  secret: 'Not even whispered until you find it.',
+};
 
 // ---------- gacha page ----------
 let gachaLoaded = false, banners = [], selectedBanner = null;
@@ -644,9 +773,10 @@ function renderBannerList() {
   const wrap = document.getElementById('bannerList');
   if (!banners.length) return;
   wrap.innerHTML = banners.map(b => `
-    <div class="banner-card${selectedBanner === b.key ? ' selected' : ''}" onclick="selectBanner('${b.key}')">
+    <div class="banner-card ${b.banner_type}${selectedBanner === b.key ? ' selected' : ''}" onclick="selectBanner('${b.key}')">
       <div class="b-type">${esc(b.banner_type)}</div>
       <div class="b-name">${esc(b.name)}</div>
+      <div class="b-flavor">${BANNER_FLAVOR[b.banner_type] || ''}</div>
       ${b.ends_at ? `<div class="b-ends">ends ${new Date(b.ends_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</div>` : ''}
     </div>
   `).join('');
